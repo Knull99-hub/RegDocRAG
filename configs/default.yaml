@@ -1,0 +1,54 @@
+# Default experiment configuration. Each experiment run copies this file into
+# results/runs/<run_id>/config.yaml so every number can be traced to its settings.
+
+corpus:
+  download_date: null          # set by regdoc.ingest.download
+  sources:
+    - id: PRIN_2A
+      url: https://www.handbook.fca.org.uk/handbook/PRIN/2A/
+      kind: handbook
+    - id: DISP
+      url: https://www.handbook.fca.org.uk/handbook/DISP/
+      kind: handbook
+    - id: CONC
+      url: https://www.handbook.fca.org.uk/handbook/CONC/
+      kind: handbook
+    - id: FG22_5
+      url: https://www.fca.org.uk/publication/finalised-guidance/fg22-5.pdf
+      kind: pdf
+  request_delay_seconds: 2.0   # be polite to the FCA site
+
+chunking:
+  strategy: section_aware      # section_aware | fixed
+  max_tokens: 512
+  overlap_tokens: 64
+
+retrieval:
+  mode: hybrid                 # bm25 | vector | hybrid
+  top_k: 5
+  rerank: none                 # none | llm | cross_encoder  (no semantic ranker on Free tier)
+
+guard:
+  strategy: none               # none | score_threshold | abstain_prompt | self_check
+  score_threshold: null        # tuned on dev split only
+
+generation:
+  temperature: 0.0
+  max_output_tokens: 600
+
+evaluation:
+  penalty_k: 4                 # wrong answer cost; sensitivity sweep below
+  penalty_k_sweep: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  judge_trials: 5              # revisited after E2 (trials-to-stability)
+  bootstrap_resamples: 2000
+  seed: 42
+
+cost:
+  confirm_over_calls: 50
+  # GBP per 1M tokens. Fill from the Azure pricing page for your region; do not trust defaults.
+  prices_gbp_per_million:
+    chat_input: null
+    chat_output: null
+    judge_input: null
+    judge_output: null
+    embedding: null

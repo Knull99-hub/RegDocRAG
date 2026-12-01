@@ -1,0 +1,3 @@
+# Dependencies are declared in pyproject.toml; this installs the package in editable mode
+# with the app + dev extras so `python -m regdoc...` works from the repo root.
+-e .[app,dev]
