@@ -1,0 +1,37 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Data: FCA content stays © FCA — ship the download script, not the texts
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Raw experiment runs (per-call logs, judge transcripts). Summary tables in results/tables are committed.
+results/runs/*
+!results/runs/.gitkeep
+
+# Reference repos cloned next to / inside this one
+third_party/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
