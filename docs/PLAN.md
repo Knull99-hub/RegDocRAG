@@ -50,10 +50,11 @@ Decisions behind this structure: [D-001](decisions/D-001-eval-set-design.md) (ev
   - [ ] Azure AI Search Free tier
   - [ ] Budget alert at £40
   - [ ] Fill `.env`; fill `cost.prices_gbp_per_million` from the Azure pricing page
-- [ ] **Remaining decisions:** D-002 reranker for E4 · D-003 cross-provider judge for E3 · D-004 FCA terms / robots.txt
+- [x] D-004 FCA data access: official Handbook API only (site terms forbid scraping); OGL v3.0 licence
+- [ ] **Remaining decisions:** D-002 reranker for E4 · D-003 cross-provider judge for E3
 - [ ] **Verify sources:** confirm the three arXiv preprints and their repos exist and the README's quoted numbers match the papers. Fix or remove anything that doesn't.
 
-**Exit criteria:** `pytest` green, `.env` filled, a smoke call to each deployment succeeds (including one structured-output call).
+**Exit criteria:** `pytest` green, `.env` filled. Azure connectivity is checked by the first real calls in Phase 1 (embedding in 1.4, structured generation in 1.6); there is no separate smoke test. Azure is only needed from step 1.4, so steps 1.1–1.3 can start before provisioning.
 
 ---
 
@@ -63,9 +64,9 @@ Decisions behind this structure: [D-001](decisions/D-001-eval-set-design.md) (ev
 
 | Step | File | Done when |
 |---|---|---|
-| 1.1 Download | `regdoc/ingest/download.py` | `data/raw/` filled; `manifest.json` has URL, sha256 and date per file; re-running downloads nothing |
-| 1.2 Parse | `regdoc/ingest/parse.py` | `provisions.jsonl`; ≥ 95% of provisions have a valid ref (spot-check 20 by hand) |
-| 1.3 Chunk | `regdoc/chunking.py` | Section-aware; provisions never split mid-sentence; each chunk carries `refs`, section, URL, breadcrumb |
+| 1.1 Download | `regdoc/ingest/download.py` | ✅ Done 2026-12-02. Official Handbook API ([D-004](decisions/D-004-fca-data-access.md)) + FG22/5 PDF; manifest, idempotent, retries, 404 chapters recorded (8 tests). Corpus: 1,815 provisions, ~261k tokens (PRIN 2A 170, DISP 699, CONC 946); `dispsch4` not served by the API |
+| 1.2 Parse | `regdoc/ingest/parse.py` | `provisions.jsonl`; ref = `ProvisionName` + type suffix (Rules→R, Guidance→G, Evidential→E, Directions→D; untyped intro paras keep the bare name); HTML → text keeping lists and tables; cross-references extracted from links; FG22/5 split by paragraph number; spot-check 20 by hand |
+| 1.3 Chunk | `regdoc/chunking.py` | Section-aware; provisions never split mid-sentence, except the few very long ones (max 5,956 tokens, mostly tables), which are split with the ref repeated; each chunk carries `refs`, section, URL, breadcrumb |
 | 1.4 Index | `regdoc/index.py` | `refs` is a filterable collection field (needed for counterfactual exclusion); size < 50 MB logged; embedding cache works |
 | 1.5 Retrieve | `regdoc/retrieve.py` | Hybrid search with `exclude_refs` filter; test: an excluded ref never appears in hits |
 | 1.6 Generate | `regdoc/generate.py` | JSON `{abstain, answer, citations}` via structured outputs; post-check flags cited refs that weren't retrieved; malformed JSON retried once, then logged as an error (never silently as abstain) |

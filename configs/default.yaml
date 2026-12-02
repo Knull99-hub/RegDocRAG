@@ -2,21 +2,23 @@
 # results/runs/<run_id>/config.yaml so every number can be traced to its settings.
 
 corpus:
-  download_date: null          # set by regdoc.ingest.download
+  # Access rules: docs/decisions/D-004-fca-data-access.md. Handbook modules ONLY via the official API.
+  # The download date lives in data/raw/manifest.json, not here.
   sources:
     - id: PRIN_2A
-      url: https://www.handbook.fca.org.uk/handbook/PRIN/2A/
-      kind: handbook
+      kind: handbook_api
+      module: PRIN
+      chapters: ["2A"]
     - id: DISP
-      url: https://www.handbook.fca.org.uk/handbook/DISP/
-      kind: handbook
+      kind: handbook_api
+      module: DISP
     - id: CONC
-      url: https://www.handbook.fca.org.uk/handbook/CONC/
-      kind: handbook
+      kind: handbook_api
+      module: CONC
     - id: FG22_5
-      url: https://www.fca.org.uk/publication/finalised-guidance/fg22-5.pdf
       kind: pdf
-  request_delay_seconds: 2.0   # be polite to the FCA site
+      url: https://www.fca.org.uk/publication/finalised-guidance/fg22-5.pdf
+  request_delay_seconds: 2.0   # minimum gap between requests to any FCA host
 
 chunking:
   strategy: section_aware      # section_aware | fixed

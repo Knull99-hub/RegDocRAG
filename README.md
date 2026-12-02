@@ -76,14 +76,15 @@ question ──► retrieve top-k ──► guard: score ≥ conformal threshold
 
 ## 5. Data and resources
 
-### Corpus (public; downloaded by script, raw files are not committed)
-| Source | Link |
+### Corpus (public; fetched by script, raw files are not committed)
+Handbook modules are fetched **only through the official [FCA Handbook API](https://handbook.fca.org.uk/handbook-api)** (free account + personal token): the Handbook site's terms forbid scraping (clause 35.3). Every file is recorded in `data/raw/manifest.json` with URL, sha256 and fetch date. Details: [D-004](docs/decisions/D-004-fca-data-access.md).
+
+| Source | Access |
 |---|---|
-| FCA Handbook (root) | https://www.handbook.fca.org.uk/ |
-| PRIN 2A: Consumer Duty | https://www.handbook.fca.org.uk/handbook/PRIN/2A/ |
-| DISP: Dispute resolution (complaints) | https://www.handbook.fca.org.uk/handbook/DISP/ |
-| CONC: Consumer credit | https://www.handbook.fca.org.uk/handbook/CONC/ |
-| FG22/5: Final non-Handbook guidance on the Consumer Duty (PDF) | https://www.fca.org.uk/publication/finalised-guidance/fg22-5.pdf |
+| PRIN 2A: Consumer Duty | Handbook API |
+| DISP: Dispute resolution (complaints) | Handbook API |
+| CONC: Consumer credit | Handbook API |
+| FG22/5: Final non-Handbook guidance on the Consumer Duty (PDF) | Direct download: https://www.fca.org.uk/publication/finalised-guidance/fg22-5.pdf |
 
 ### Evaluation set (built by us)
 | Type | Count | Correct behaviour |
@@ -160,10 +161,10 @@ git clone <this repo> && cd RegDocRAG
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt  # editable install of the regdoc package + app/dev extras
-cp .env.example .env            # add Azure OpenAI + AI Search keys (never commit .env)
+cp .env.example .env            # add FCA Handbook API token + Azure keys (never commit .env)
 pytest                          # scoring, ref parser, eval schema, cost guard
 
-python -m regdoc.ingest.download   # fetch FCA texts → data/raw
+python -m regdoc.ingest.download   # FCA texts → data/raw + manifest.json (Handbook via API)
 python -m regdoc.index             # chunk, embed, upload to Azure AI Search
 python -m regdoc.pipeline "What are the four Consumer Duty outcomes?"
 streamlit run app/streamlit_app.py
@@ -197,7 +198,7 @@ Detailed phase-by-phase plan with exit criteria: [docs/PLAN.md](docs/PLAN.md).
 - The corpus is a subset of the FCA Handbook; out-of-scope questions are declined on purpose.
 - LLM judges are themselves measured (E2) and spot-checked by hand.
 - Document text is treated as untrusted input; instructions found inside documents are ignored.
-- FCA content stays © FCA. This repo ships the download script and source URLs, not the raw texts.
+- Contains FCA Handbook material © FCA, reused under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Handbook data is accessed only through the official API, in line with the [Handbook terms of use](https://handbook.fca.org.uk/footer-widget/terms-and-conditions). This repo ships the download script and manifest, not the raw texts.
 
 ---
 

@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     azure_search_api_key: str = ""
     azure_search_index: str = "regdoc-fca"
 
+    fca_handbook_api_token: str = ""
+    fca_handbook_api_base: str = "https://api.handbook.fca.org.uk"
+
     cross_judge_provider: str = ""
     cross_judge_model: str = ""
     cross_judge_api_key: str = ""
@@ -45,12 +48,21 @@ class Settings(BaseSettings):
 
 class Source(BaseModel):
     id: str
-    url: str
-    kind: Literal["handbook", "pdf"]
+    kind: Literal["handbook_api", "pdf"]
+    url: str | None = None           # pdf
+    module: str | None = None        # handbook_api, e.g. "PRIN"
+    chapters: list[str] | None = None  # handbook_api; None = whole module
+
+    @model_validator(mode="after")
+    def _check(self) -> Source:
+        if self.kind == "pdf" and not self.url:
+            raise ValueError(f"{self.id}: pdf sources need a url")
+        if self.kind == "handbook_api" and not self.module:
+            raise ValueError(f"{self.id}: handbook_api sources need a module")
+        return self
 
 
 class CorpusConfig(BaseModel):
-    download_date: str | None = None
     sources: list[Source] = Field(default_factory=list)
     request_delay_seconds: float = 2.0
 
