@@ -65,7 +65,7 @@ Decisions behind this structure: [D-001](decisions/D-001-eval-set-design.md) (ev
 | Step | File | Done when |
 |---|---|---|
 | 1.1 Download | `regdoc/ingest/download.py` | ✅ Done 2026-12-02. Official Handbook API ([D-004](decisions/D-004-fca-data-access.md)) + FG22/5 PDF; manifest, idempotent, retries, 404 chapters recorded (8 tests). Corpus: 1,815 provisions, ~261k tokens (PRIN 2A 170, DISP 699, CONC 946); `dispsch4` not served by the API |
-| 1.2 Parse | `regdoc/ingest/parse.py` | `provisions.jsonl`; ref = `ProvisionName` + type suffix (Rules→R, Guidance→G, Evidential→E, Directions→D; untyped intro paras keep the bare name); HTML → text keeping lists and tables; cross-references extracted from links; FG22/5 split by paragraph number; spot-check 20 by hand |
+| 1.2 Parse | `regdoc/ingest/parse.py` | ✅ Done 2026-12-02: 2,333 provisions (PRIN 2A 170, DISP 699, CONC 946, FG22/5 518 with no gaps), none empty; deep links for all 1,815 Handbook provisions; 1,126 cross-references; 10 parser tests. ⏳ Your 20-item hand spot-check: `data/processed/spotcheck_sample.md` |
 | 1.3 Chunk | `regdoc/chunking.py` | Section-aware; provisions never split mid-sentence, except the few very long ones (max 5,956 tokens, mostly tables), which are split with the ref repeated; each chunk carries `refs`, section, URL, breadcrumb |
 | 1.4 Index | `regdoc/index.py` | `refs` is a filterable collection field (needed for counterfactual exclusion); size < 50 MB logged; embedding cache works |
 | 1.5 Retrieve | `regdoc/retrieve.py` | Hybrid search with `exclude_refs` filter; test: an excluded ref never appears in hits |
