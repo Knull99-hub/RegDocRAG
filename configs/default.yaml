@@ -22,8 +22,9 @@ corpus:
 
 chunking:
   strategy: section_aware      # section_aware | fixed
-  max_tokens: 512
-  overlap_tokens: 64
+  max_tokens: 512              # cl100k tokens incl. breadcrumb header
+  overlap_tokens: 64           # fixed strategy only (E4)
+  subsection_break_tokens: 150 # section_aware: a new sub-heading starts a chunk once this size is reached
 
 retrieval:
   mode: hybrid                 # bm25 | vector | hybrid

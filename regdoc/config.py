@@ -70,7 +70,8 @@ class CorpusConfig(BaseModel):
 class ChunkingConfig(BaseModel):
     strategy: Literal["section_aware", "fixed"] = "section_aware"
     max_tokens: int = 512
-    overlap_tokens: int = 64
+    overlap_tokens: int = 64          # fixed strategy only
+    subsection_break_tokens: int = 150  # section_aware: new sub-heading starts a chunk past this size
 
 
 class RetrievalConfig(BaseModel):
