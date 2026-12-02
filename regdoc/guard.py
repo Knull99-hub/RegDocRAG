@@ -1,9 +1,11 @@
-"""Abstention guards (RQ2 / E1).
+"""Abstention guards (RQ2, RQ3 / E1).
 
-- none            : always answer
-- score_threshold : abstain if top hit score < threshold (tuned on dev only)
-- abstain_prompt  : system prompt tells the model to output ABSTAIN if chunks don't support an answer
-- self_check      : second LLM call verifies each claim is supported by a cited chunk; abstain if not
+- none            : always answer (unless the model itself sets abstain=true)
+- score_threshold : abstain if top hit score < threshold, tuned on dev to maximise Q
+- abstain_prompt  : system prompt tells the model to set abstain=true if chunks don't support an answer
+- self_check      : second LLM call scores how well each claim is supported; abstain if any isn't
+- conformal       : abstain if the confidence score < CRC threshold calibrated on dev canaries
+                    (regdoc.evaluation.conformal, D-005), giving E[violation rate] <= alpha
 """
 
 from __future__ import annotations

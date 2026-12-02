@@ -29,16 +29,25 @@ retrieval:
   rerank: none                 # none | llm | cross_encoder  (no semantic ranker on Free tier)
 
 guard:
-  strategy: none               # none | score_threshold | abstain_prompt | self_check
+  strategy: none               # none | score_threshold | abstain_prompt | self_check | conformal
   score_threshold: null        # tuned on dev split only
+  conformal_alpha: 0.10        # target canary violation rate for the CRC threshold (D-005)
+  conformal_score: top_retrieval_score   # top_retrieval_score | self_check_support
 
 generation:
   temperature: 0.0
   max_output_tokens: 600
+  structured_output: true      # JSON {abstain, answer, citations}; canary scoring needs no judge (D-005)
 
 evaluation:
-  penalty_k: 4                 # wrong answer cost; sensitivity sweep below
+  penalty_k: 4                 # headline k = "compliance desk" scenario below
   penalty_k_sweep: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  # k = (rework + risk cost of a wrong answer) / (time saved by a correct one).  D-005.
+  cost_scenarios:
+    internal_triage:    {k: 1, note: "answers are drafts a specialist always re-checks"}
+    compliance_desk:    {k: 4, note: "analyst may act on the answer; errors caught in QA"}
+    customer_facing:    {k: 9, note: "answer reaches customers or regulators; errors are costly"}
+  counterfactual_canaries: true  # one per answerable item (D-001)
   judge_trials: 5              # revisited after E2 (trials-to-stability)
   bootstrap_resamples: 2000
   seed: 42

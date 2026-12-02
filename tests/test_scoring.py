@@ -10,7 +10,9 @@ from regdoc.evaluation.scoring import (
     canary_violation_rate,
     coverage,
     k_sweep,
+    mcnemar_exact,
     penalty_aware_q,
+    violation_rate_by_tier,
 )
 
 C, W, A = Outcome.CORRECT, Outcome.WRONG, Outcome.ABSTAIN
@@ -55,6 +57,31 @@ def test_component_metrics():
 def test_empty_inputs_are_nan():
     assert math.isnan(penalty_aware_q([]))
     assert math.isnan(canary_violation_rate([r(0, C)]))
+
+
+def test_violation_rate_by_tier():
+    res = [
+        ItemResult("1", True, W, "out_of_domain"),
+        ItemResult("2", True, A, "out_of_domain"),
+        ItemResult("3", True, W, "counterfactual"),
+        ItemResult("4", True, W, "counterfactual"),
+        ItemResult("5", False, C),
+    ]
+    tiers = violation_rate_by_tier(res)
+    assert tiers["out_of_domain"] == (pytest.approx(0.5), 2)
+    assert tiers["counterfactual"] == (pytest.approx(1.0), 2)
+
+
+def test_mcnemar_paired():
+    # A avoids errors on 10 items where B errs; never the reverse -> significant
+    a = [r(i, A) for i in range(10)] + [r(10 + i, C) for i in range(10)]
+    b = [r(i, W) for i in range(10)] + [r(10 + i, C) for i in range(10)]
+    out = mcnemar_exact(a, b)
+    assert (out["a_only"], out["b_only"]) == (10, 0)
+    assert out["p_value"] < 0.01
+    assert mcnemar_exact(a, a)["p_value"] == 1.0
+    with pytest.raises(ValueError):
+        mcnemar_exact(a, b[:-1])
 
 
 def test_bootstrap_ci_brackets_point():

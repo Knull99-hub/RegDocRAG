@@ -68,18 +68,28 @@ class RetrievalConfig(BaseModel):
 
 
 class GuardConfig(BaseModel):
-    strategy: Literal["none", "score_threshold", "abstain_prompt", "self_check"] = "none"
+    strategy: Literal["none", "score_threshold", "abstain_prompt", "self_check", "conformal"] = "none"
     score_threshold: float | None = None
+    conformal_alpha: float = 0.10
+    conformal_score: Literal["top_retrieval_score", "self_check_support"] = "top_retrieval_score"
 
 
 class GenerationConfig(BaseModel):
     temperature: float = 0.0
     max_output_tokens: int = 600
+    structured_output: bool = True
+
+
+class CostScenario(BaseModel):
+    k: float
+    note: str = ""
 
 
 class EvaluationConfig(BaseModel):
     penalty_k: float = 4
     penalty_k_sweep: list[float] = Field(default_factory=lambda: list(range(1, 10)))
+    cost_scenarios: dict[str, CostScenario] = Field(default_factory=dict)
+    counterfactual_canaries: bool = True
     judge_trials: int = 5
     bootstrap_resamples: int = 2000
     seed: int = 42

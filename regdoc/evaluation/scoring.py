@@ -33,6 +33,7 @@ class ItemResult:
     item_id: str
     is_canary: bool
     outcome: Outcome
+    canary_tier: str | None = None
 
 
 def penalty_aware_q(results: Sequence[ItemResult], k: float = 4.0) -> float:
@@ -63,6 +64,38 @@ def canary_violation_rate(results: Sequence[ItemResult]) -> float:
     if not canaries:
         return float("nan")
     return sum(r.outcome is not Outcome.ABSTAIN for r in canaries) / len(canaries)
+
+
+def violation_rate_by_tier(results: Sequence[ItemResult]) -> dict[str, tuple[float, int]]:
+    """{tier: (violation rate, n canaries in tier)}."""
+    tiers = sorted({r.canary_tier or "untiered" for r in results if r.is_canary})
+    out = {}
+    for t in tiers:
+        group = [r for r in results if r.is_canary and (r.canary_tier or "untiered") == t]
+        out[t] = (canary_violation_rate(group), len(group))
+    return out
+
+
+def mcnemar_exact(
+    a: Sequence[ItemResult],
+    b: Sequence[ItemResult],
+    success: Callable[[ItemResult], bool] = lambda r: r.outcome is not Outcome.WRONG,
+) -> dict[str, float]:
+    """Exact McNemar test for two configs scored on the SAME items.
+
+    `success` defaults to "did not produce a wrong answer or canary violation", which is
+    the outcome penalty-aware scoring cares about. Returns discordant counts and p-value.
+    """
+    from scipy.stats import binomtest
+
+    by_id_b = {r.item_id: r for r in b}
+    if {r.item_id for r in a} != set(by_id_b):
+        raise ValueError("Paired test needs both configs scored on the same item ids")
+    a_only = sum(success(r) and not success(by_id_b[r.item_id]) for r in a)
+    b_only = sum(not success(r) and success(by_id_b[r.item_id]) for r in a)
+    n = a_only + b_only
+    p = 1.0 if n == 0 else binomtest(a_only, n, 0.5).pvalue
+    return {"a_only": a_only, "b_only": b_only, "p_value": p}
 
 
 def bootstrap_ci(

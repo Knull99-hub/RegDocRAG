@@ -2,7 +2,7 @@ import pytest
 
 from regdoc.config import DEFAULT_CONFIG, ROOT, load_config
 from regdoc.cost import CallEstimate, CostCapExceeded, MissingPrice, check_budget
-from regdoc.evaluation.dataset import EvalItem, load_items
+from regdoc.evaluation.dataset import EvalItem, load_items, make_counterfactual
 
 
 def test_default_config_loads():
@@ -21,6 +21,21 @@ def test_canary_with_refs_rejected():
     with pytest.raises(ValueError):
         EvalItem(id="x", type="canary", split="dev", question="q", expected_refs=["PRIN 2A.2.1R"],
                  canary_reason="r")
+
+
+def test_canary_needs_tier():
+    with pytest.raises(ValueError):
+        EvalItem(id="x", type="canary", split="dev", question="q", canary_reason="r")
+
+
+def test_counterfactual_twin():
+    items = {i.id: i for i in load_items(ROOT / "eval" / "datasets" / "example.jsonl")}
+    cf = make_counterfactual(items["EX-M01"])
+    assert cf.is_canary and cf.canary_tier == "counterfactual"
+    assert cf.question == items["EX-M01"].question and cf.split == "dev"
+    assert cf.excluded_refs == ["PRIN 2A.2.1R", "DISP 1.6.2R"] and cf.twin_of == "EX-M01"
+    with pytest.raises(ValueError):
+        make_counterfactual(items["EX-C01"])
 
 
 def test_cost_guard():
