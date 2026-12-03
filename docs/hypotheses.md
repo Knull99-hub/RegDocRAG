@@ -14,7 +14,7 @@ Conventions: "violation" = answering a canary (`abstain=false`). Config comparis
 | H6 | RQ3 | A CRC threshold at α = 0.10, calibrated on pooled dev canaries, keeps the pooled test violation rate ≤ 0.10 (within its CI) | Test-split pooled violation rate | Lower CI bound > 0.10 |
 | H7 | RQ3 | …but the bound fails on the counterfactual tier alone (exchangeability is broken by tier mix) | Test-split counterfactual violation rate | Counterfactual rate ≤ 0.10 too |
 | H8 | RQ3 | The guarantee is cheaper with a self-check support score than with top retrieval score: higher coverage at the same α | `coverage_at` for both scores | Coverage equal or lower |
-| H9 | RQ4 | Pointwise flip rate for `gpt-4o-mini` > 5%; pairwise position bias toward slot A > 55% | E3 audit | Both below the thresholds |
+| H9 | RQ4 | Pointwise flip rate for the smallest judge model > 5%; pairwise position bias toward slot A > 55% | E3 audit | Both below the thresholds |
 | H10 | RQ4 | A judge asked to label abstentions disagrees with the structured `abstain` field on ≥ 5% of items (mostly hedged answers) | E3 side measurement | < 5% disagreement |
 | H11 | RQ5 | Retrieval gains are sub-additive: observed combined gain < 75% of the sum of individual gains | E4 additivity table (recall@5) | Observed ≥ 75% of predicted |
 

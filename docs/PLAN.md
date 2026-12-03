@@ -45,11 +45,8 @@ Decisions behind this structure: [D-001](decisions/D-001-eval-set-design.md) (ev
 - [x] Package layout, `pyproject.toml`, `requirements.txt`, `.venv`, `.env.example`, `.gitignore`, CI
 - [x] Tested: penalty-aware scoring, bootstrap CIs, per-tier violation rates, exact McNemar, CRC threshold, FCA ref parser, eval schema with counterfactual twins, cost guard
 - [x] D-001 eval set design · D-005 scope and scoring · hypotheses drafted
-- [ ] **Azure provisioning** (resource group `rg-regdoc`, UK South if available):
-  - [ ] Azure OpenAI: deploy `gpt-4o-mini` (generator), `gpt-4o` (judge), `text-embedding-3-small`; check structured outputs (JSON schema) are supported on the chosen API version
-  - [ ] Azure AI Search Free tier
-  - [ ] Budget alert at £40
-  - [ ] Fill `.env`; fill `cost.prices_gbp_per_million` from the Azure pricing page
+- [x] **Azure provisioning** ([D-006](decisions/D-006-azure-setup-and-models.md), `infra/provision.ps1`): Azure for Students, Switzerland North, `rg-regdoc`; AIServices resource with `text-embedding-3-small` + `gpt-5.4-mini` (`gpt-4o-mini` can no longer be deployed); AI Search Free; $50 (~£40) budget with Owner alerts; `.env` filled; embeddings, structured outputs and search checked with live calls
+  - [ ] Fill `cost.prices_gbp_per_million` from the Azure pricing page (GlobalStandard `gpt-5.4-mini`, Standard `text-embedding-3-small`)
 - [x] D-004 FCA data access: official Handbook API only (site terms forbid scraping); OGL v3.0 licence
 - [ ] **Remaining decisions:** D-002 reranker for E4 · D-003 cross-provider judge for E3
 - [ ] **Verify sources:** confirm the three arXiv preprints and their repos exist and the README's quoted numbers match the papers. Fix or remove anything that doesn't.
@@ -131,7 +128,7 @@ Decisions behind this structure: [D-001](decisions/D-001-eval-set-design.md) (ev
 ## Phase 4: E3 judge audit (week 3) → RQ4, H9–H10
 
 - [ ] Sample 30 dev items with answers from 2 configs.
-- [ ] Judges: `gpt-4o-mini`, `gpt-4o`, plus the cross-provider judge (D-003).
+- [ ] Judges (D-003): `gpt-4o` 2024-11-20 (paper D's model, deployable until 2027-04-14), a second current OpenAI model that is **not** the generator (self-preference bias), plus the cross-provider judge. `gpt-4o-mini` can no longer be deployed (D-006), so paper D is only partly matched.
 - [ ] Pointwise: 10 trials per item per judge. Pairwise: 10 trials in each order (A/B, B/A).
 - [ ] Cost check first: 30 × 3 × 30 ≈ 2.7k calls, via `check_budget`.
 - [ ] Metrics: flip rate, position-bias index, pairwise vs pointwise agreement, cross-judge κ, trials-to-stability (resampling).
