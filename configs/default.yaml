@@ -39,6 +39,8 @@ guard:
 
 generation:
   temperature: 0.0
+  reasoning_effort: none       # gpt-5.4-mini: none | minimal | low | medium | high (D-006)
+  seed: 42
   max_output_tokens: 600
   structured_output: true      # JSON {abstain, answer, citations}; canary scoring needs no judge (D-005)
 

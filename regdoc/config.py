@@ -24,7 +24,7 @@ class Settings(BaseSettings):
 
     azure_openai_endpoint: str = ""
     azure_openai_api_key: str = ""
-    azure_openai_api_version: str = "2024-10-21"
+    azure_openai_api_version: str = "2025-04-01-preview"
     azure_openai_chat_deployment: str = ""
     azure_openai_embed_deployment: str = ""
     azure_openai_judge_deployment: str = ""
@@ -89,6 +89,8 @@ class GuardConfig(BaseModel):
 
 class GenerationConfig(BaseModel):
     temperature: float = 0.0
+    reasoning_effort: Literal["none", "minimal", "low", "medium", "high"] = "none"
+    seed: int = 42
     max_output_tokens: int = 600
     structured_output: bool = True
 
