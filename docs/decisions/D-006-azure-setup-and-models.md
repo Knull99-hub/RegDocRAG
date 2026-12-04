@@ -13,7 +13,7 @@ Provisioned on the **Azure for Students** subscription in **Switzerland North** 
 |---|---|---|
 | Resource group | `rg-regdoc` | Switzerland North, tagged `project=regdoc-rag` |
 | AI resource | `regdoc-ai-p1xf9` (kind **AIServices**, S0) | Serves the Azure OpenAI API at `https://regdoc-ai-p1xf9.openai.azure.com/`; avoids the 1-per-region `OpenAI` limit |
-| Embeddings | `text-embedding-3-small` v1, **Standard** (regional), 50k TPM | 1,536 dims |
+| Embeddings | `text-embedding-3-small` v1, **Standard** (regional), 300k TPM (raised from 50k on 2026-12-04 for the one-off 387k-token indexing; no cost impact, pay per token) | 1,536 dims |
 | Generator | `gpt-5.4-mini` 2026-03-17, **GlobalStandard**, 50k TPM | GA, retires 2027-09-21 |
 | Search | `regdoc-search-p1xf9`, **Free** tier | 50 MB, max 3 indexes, no semantic ranker |
 | Budget | `regdoc-budget` on `rg-regdoc`: $50 (~£40), alerts at 50/80/100% actual + 100% forecast to the subscription **Owner** role | Student credit is in USD |
