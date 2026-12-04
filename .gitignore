@@ -30,8 +30,9 @@ results/runs/*
 # Reference repos cloned next to / inside this one
 third_party/
 
-# Personal roadmap tracker (local only; the shared plan is docs/PLAN.md)
+# Personal working plan and tracker (local only; public reasoning lives in docs/decisions and docs/hypotheses.md)
 ROADMAP.md
+docs/PLAN.md
 
 # Editors / OS
 .vscode/

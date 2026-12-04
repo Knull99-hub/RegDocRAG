@@ -182,7 +182,7 @@ git clone https://github.com/dolev31/lasagna
 
 ## 10. Roadmap
 
-Detailed phase-by-phase plan with exit criteria: [docs/PLAN.md](docs/PLAN.md).
+Design choices and their trade-offs are recorded in [docs/decisions/](docs/decisions/); predictions made before running the experiments are in [docs/hypotheses.md](docs/hypotheses.md).
 
 | Week | Milestone |
 |---|---|
