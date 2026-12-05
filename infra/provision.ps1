@@ -22,7 +22,7 @@ az cognitiveservices account create -n $ai -g $ResourceGroup -l $Location --kind
     --custom-domain $ai --tags project=regdoc-rag --yes | Out-Null
 
 az cognitiveservices account deployment create -n $ai -g $ResourceGroup --deployment-name text-embedding-3-small `
-    --model-name text-embedding-3-small --model-version 1 --model-format OpenAI --sku-name Standard --sku-capacity 50 | Out-Null
+    --model-name text-embedding-3-small --model-version 1 --model-format OpenAI --sku-name Standard --sku-capacity 300 | Out-Null
 az cognitiveservices account deployment create -n $ai -g $ResourceGroup --deployment-name gpt-5.4-mini `
     --model-name gpt-5.4-mini --model-version 2026-03-17 --model-format OpenAI --sku-name GlobalStandard --sku-capacity 50 | Out-Null
 
