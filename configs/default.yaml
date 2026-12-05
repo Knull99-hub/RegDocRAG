@@ -33,9 +33,9 @@ retrieval:
 
 guard:
   strategy: none               # none | score_threshold | abstain_prompt | self_check | conformal
-  score_threshold: null        # tuned on dev split only
+  score_threshold: null        # on top cosine (D-008), tuned on dev split only
   conformal_alpha: 0.10        # target canary violation rate for the CRC threshold (D-005)
-  conformal_score: top_retrieval_score   # top_retrieval_score | self_check_support
+  conformal_score: top_retrieval_score   # top_retrieval_score (= top query-chunk cosine, D-008) | self_check_support
 
 generation:
   temperature: 0.0
