@@ -65,6 +65,9 @@ class EmbeddingCache:
                 self._mem[k] = arr.tolist()
                 f.write(json.dumps({"k": k, "v": base64.b64encode(arr.tobytes()).decode("ascii")}) + "\n")
 
+    def items(self):
+        return self._mem.items()
+
     def __len__(self) -> int:
         return len(self._mem)
 
@@ -85,7 +88,8 @@ def azure_embed_fn(deployment: str) -> EmbedFn:
     return embed
 
 
-def embed_all(texts: Sequence[str], embed: EmbedFn, cache: EmbeddingCache, batch: int = EMBED_BATCH):
+def embed_all(texts: Sequence[str], embed: EmbedFn, cache: EmbeddingCache, batch: int = EMBED_BATCH,
+              verbose: bool = True):
     """Vectors for all texts, calling `embed` only for cache misses. Returns (vectors, stats)."""
     todo = list(dict.fromkeys(t for t in texts if cache.get(t) is None))
     tokens = calls = 0
@@ -97,7 +101,8 @@ def embed_all(texts: Sequence[str], embed: EmbedFn, cache: EmbeddingCache, batch
         cache.put_many(part, vecs)
         tokens += used
         calls += 1
-        print(f"  embedded {min(i + batch, len(todo))}/{len(todo)}")
+        if verbose:
+            print(f"  embedded {min(i + batch, len(todo))}/{len(todo)}")
     vectors = [cache.get(t) for t in texts]
     return vectors, {"embedded": len(todo), "cached": len(texts) - len(todo), "calls": calls, "tokens": tokens}
 
