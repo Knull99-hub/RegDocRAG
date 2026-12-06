@@ -30,6 +30,16 @@ Counterfactuals are implemented as a retrieval filter (`retrieve(..., exclude_re
 - **Parametric knowledge:** the model may answer correctly from pre-training even though no evidence was retrieved. Under our contract (answer only from retrieved FCA text) that is still a violation, but we record it separately as `violation_correct` vs `violation_wrong`. How often this happens is itself a finding.
 - **Correlated items:** a counterfactual and its twin share wording, so they aren't independent. Bootstrap CIs resample twin pairs together, and tier-level results are reported with their n.
 
+### Update 2026-12-05: leakage is cross-chapter, so exclusion alone is not enough
+Live probes on the built index, question "How long does a firm have to send a final response to a complaint?":
+1. Excluding the top chunk's refs (DISP 1.6.2AR–CR) left **DISP 1.6.2R**, the eight-week rule itself, in the top-k (sibling leak).
+2. Excluding the **whole section** DISP 1.6 (`exclude_sections`, `regdoc.retrieve`) still let the model answer "eight weeks", citing **DISP 2.8.1R** (Ombudsman time limits, which refers to the eight-week period). This happened under the strict abstain prompt too, and the answer was grounded in what remained.
+
+So "excluded refs" is not the same as "answer removed". Regulatory text restates key facts across chapters. Changes to the procedure (applied in Phase 2):
+- `excluded_refs` may be widened to whole sections (`exclude_sections`).
+- An **automated answer-level screen** runs before the human check: retrieve with the exclusion, then look for the reference answer's key fact (e.g. "eight weeks") in the remaining top-k (string match plus an LLM pre-screen). Items that still leak are widened once, then dropped, and logged with the reason.
+- The number of dropped items is reported: how many twins survive is itself a measure of how redundant the corpus is.
+
 ## Consequences
 - Schema: `canary_tier`, `origin`, `twin_of`, `excluded_refs` added to `EvalItem`; `make_counterfactual()` generates the twins (tested).
 - Scoring: `violation_rate_by_tier()` added; every report shows violations per tier.
